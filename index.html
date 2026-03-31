@@ -1,0 +1,1225 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CarbonInsight | Carbon Operations Software</title>
+    <meta
+      name="description"
+      content="CarbonInsight verwandelt reale Unternehmensdokumente in auditierbare CO2-Analysen, operative Massnahmen und eine moderne Carbon-Operations-Oberflaeche."
+    />
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #edf4fb;
+        --bg-soft: #f9fbfe;
+        --panel: rgba(255, 255, 255, 0.54);
+        --panel-strong: rgba(255, 255, 255, 0.68);
+        --panel-deep: rgba(245, 250, 255, 0.78);
+        --glass-fill:
+          radial-gradient(circle at top left, rgba(255, 255, 255, 0.78), transparent 34%),
+          linear-gradient(180deg, rgba(255, 255, 255, 0.56), rgba(240, 247, 255, 0.26));
+        --glass-fill-strong:
+          radial-gradient(circle at top left, rgba(255, 255, 255, 0.9), transparent 36%),
+          linear-gradient(180deg, rgba(255, 255, 255, 0.68), rgba(237, 245, 255, 0.34));
+        --line: rgba(117, 150, 191, 0.18);
+        --line-strong: rgba(101, 138, 187, 0.26);
+        --glass-stroke: rgba(255, 255, 255, 0.55);
+        --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.84);
+        --text: #172332;
+        --text-soft: #5f6d7d;
+        --text-muted: #7d8997;
+        --accent: #155eef;
+        --accent-soft: rgba(21, 94, 239, 0.08);
+        --success: #1f8f67;
+        --shadow-sm: 0 16px 32px rgba(32, 66, 112, 0.08);
+        --shadow-md: 0 28px 56px rgba(30, 58, 101, 0.1);
+        --shadow-lg: 0 40px 86px rgba(24, 50, 91, 0.13);
+        --radius-xl: 30px;
+        --radius-lg: 24px;
+        --radius-md: 18px;
+        --max: 1220px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: var(--text);
+        background:
+          radial-gradient(circle at 12% 10%, rgba(134, 193, 255, 0.36), transparent 24%),
+          radial-gradient(circle at 86% 8%, rgba(255, 255, 255, 0.9), transparent 20%),
+          radial-gradient(circle at 80% 74%, rgba(174, 216, 255, 0.24), transparent 20%),
+          linear-gradient(180deg, #f8fbff 0%, #eef5fb 50%, #e8f0f7 100%);
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+        background-attachment: fixed;
+      }
+
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        background-image:
+          linear-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255, 255, 255, 0.12) 1px, transparent 1px);
+        background-size: 72px 72px;
+        mask-image: radial-gradient(circle at center, black 44%, transparent 100%);
+        opacity: 0.3;
+      }
+
+      body::after {
+        content: "";
+        position: fixed;
+        right: -120px;
+        top: 16%;
+        width: 360px;
+        height: 360px;
+        border-radius: 999px;
+        pointer-events: none;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.92), rgba(171, 213, 255, 0.14) 54%, transparent 74%);
+        filter: blur(18px);
+        opacity: 0.9;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      img,
+      iframe {
+        display: block;
+        max-width: 100%;
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin-top: 0;
+      }
+
+      .shell {
+        width: min(var(--max), calc(100vw - 28px));
+        margin: 0 auto;
+      }
+
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        padding: 18px 0 0;
+      }
+
+      .site-header-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 14px 18px;
+        border: 1px solid var(--glass-stroke);
+        border-radius: 999px;
+        background: var(--glass-fill-strong);
+        backdrop-filter: blur(30px) saturate(160%);
+        -webkit-backdrop-filter: blur(30px) saturate(160%);
+        box-shadow: var(--glass-highlight), var(--shadow-sm);
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 1.05rem;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+      }
+
+      .brand-mark {
+        width: 14px;
+        height: 14px;
+        border-radius: 999px;
+        background: linear-gradient(135deg, #7eb2ff, #155eef);
+        box-shadow: 0 0 0 5px rgba(21, 94, 239, 0.08);
+      }
+
+      .brand span span {
+        color: var(--accent);
+      }
+
+      .site-nav {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--text-soft);
+        font-size: 0.95rem;
+      }
+
+      .site-nav a {
+        padding: 10px 14px;
+        border-radius: 999px;
+        transition: background 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+      }
+
+      .site-nav a:hover {
+        transform: translateY(-1px);
+        background: rgba(255, 255, 255, 0.46);
+      }
+
+      .site-nav .nav-cta {
+        color: #fff;
+        background: linear-gradient(135deg, #2071ff, #155eef);
+        box-shadow: 0 14px 28px rgba(21, 94, 239, 0.24);
+      }
+
+      .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+        gap: 26px;
+        align-items: center;
+        padding: 54px 0 24px;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 18px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+      }
+
+      .eyebrow::before {
+        content: "";
+        width: 24px;
+        height: 1px;
+        background: rgba(23, 35, 50, 0.22);
+      }
+
+      .hero h1,
+      .section-head h2,
+      .cta-card h2 {
+        margin-bottom: 18px;
+        font-weight: 700;
+        letter-spacing: -0.06em;
+        line-height: 0.95;
+      }
+
+      .hero h1 {
+        font-size: clamp(3rem, 5.6vw, 5.9rem);
+      }
+
+      .section-head h2,
+      .cta-card h2 {
+        font-size: clamp(2rem, 4vw, 3.4rem);
+      }
+
+      .hero-copy p,
+      .section-copy,
+      .feature-card p,
+      .proof-card p,
+      .workflow-step p,
+      .cta-card p {
+        color: var(--text-soft);
+        line-height: 1.72;
+      }
+
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin: 28px 0;
+      }
+
+      .button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 50px;
+        padding: 0 18px;
+        border-radius: 999px;
+        font-weight: 600;
+        transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+      }
+
+      .button:hover {
+        transform: translateY(-1px);
+      }
+
+      .button-primary {
+        color: #fff;
+        background: linear-gradient(135deg, #2d7bff, #155eef);
+        box-shadow: 0 14px 28px rgba(21, 94, 239, 0.22);
+      }
+
+      .button-secondary {
+        border: 1px solid var(--line-strong);
+        background: var(--glass-fill);
+        box-shadow: var(--glass-highlight), var(--shadow-sm);
+      }
+
+      .hero-points {
+        display: grid;
+        gap: 10px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .hero-points li {
+        position: relative;
+        padding-left: 18px;
+        color: var(--text-soft);
+      }
+
+      .hero-points li::before {
+        content: "";
+        position: absolute;
+        top: 11px;
+        left: 0;
+        width: 7px;
+        height: 7px;
+        border-radius: 999px;
+        background: var(--success);
+      }
+
+      .hero-preview-stack {
+        display: grid;
+        gap: 16px;
+      }
+
+      .preview-card,
+      .proof-card,
+      .feature-card,
+      .workflow-step,
+      .cta-card {
+        border: 1px solid var(--line);
+        border-radius: var(--radius-xl);
+        background: var(--glass-fill);
+        box-shadow: var(--glass-highlight), var(--shadow-md);
+        backdrop-filter: blur(28px) saturate(155%);
+        -webkit-backdrop-filter: blur(28px) saturate(155%);
+      }
+
+      .preview-card {
+        overflow: hidden;
+        background: var(--glass-fill-strong);
+      }
+
+      .preview-card.large-card {
+        padding: 14px;
+      }
+
+      .screenshot-card {
+        cursor: pointer;
+        transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+      }
+
+      .screenshot-card:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-lg);
+        border-color: rgba(21, 94, 239, 0.18);
+      }
+
+      .hero-mosaic {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 220px;
+        gap: 14px;
+      }
+
+      .hero-side-stack {
+        display: grid;
+        gap: 14px;
+      }
+
+      .preview-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 12px;
+        padding: 2px 2px 0;
+        color: var(--text-soft);
+        font-size: 0.9rem;
+      }
+
+      .preview-meta strong {
+        color: var(--text);
+        font-size: 1rem;
+      }
+
+      .preview-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 10px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.6);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+        color: var(--accent);
+        font-size: 0.8rem;
+        font-weight: 700;
+      }
+
+      .preview-badge::before {
+        content: "";
+        width: 7px;
+        height: 7px;
+        border-radius: 999px;
+        background: currentColor;
+      }
+
+      .preview-shell {
+        position: relative;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.72);
+        border-radius: 22px;
+        background:
+          radial-gradient(circle at top left, rgba(255, 255, 255, 0.86), transparent 30%),
+          linear-gradient(180deg, rgba(245, 250, 255, 0.94), rgba(232, 241, 250, 0.74));
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.88),
+          inset 0 -1px 0 rgba(153, 188, 228, 0.16),
+          0 16px 28px rgba(33, 64, 107, 0.08);
+      }
+
+      .preview-shell.hero-shell {
+        height: 480px;
+      }
+
+      .preview-shell.medium-shell {
+        height: 410px;
+      }
+
+      .preview-shell.small-shell {
+        height: 232px;
+      }
+
+      .screenshot {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        object-position: center center;
+        padding: 8px;
+        background: transparent;
+        filter: saturate(1.02) contrast(1.01);
+      }
+
+      .screenshot.contain {
+        padding: 10px;
+        background: transparent;
+      }
+
+      .modal-copy {
+        display: none;
+      }
+
+      .proof-grid,
+      .feature-grid,
+      .workflow-grid,
+      .gallery-grid {
+        display: grid;
+        gap: 16px;
+      }
+
+      .proof-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        padding: 18px 0 0;
+      }
+
+      .proof-card {
+        padding: 20px;
+      }
+
+      .proof-card strong {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 1rem;
+        letter-spacing: -0.02em;
+      }
+
+      .section {
+        padding: 82px 0 0;
+      }
+
+      .section-head {
+        max-width: 840px;
+        margin-bottom: 22px;
+      }
+
+      .section-copy {
+        max-width: 760px;
+      }
+
+      .feature-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .feature-card {
+        padding: 22px;
+      }
+
+      .feature-label {
+        display: inline-block;
+        margin-bottom: 14px;
+        padding: 6px 10px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.54);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.86);
+        color: var(--text-muted);
+        font-size: 0.76rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+
+      .feature-card h3,
+      .workflow-step h3 {
+        margin-bottom: 10px;
+        font-size: 1.15rem;
+        letter-spacing: -0.03em;
+      }
+
+      .workflow-grid {
+        grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+        align-items: start;
+      }
+
+      .workflow-steps {
+        display: grid;
+        gap: 14px;
+      }
+
+      .workflow-step {
+        padding: 20px;
+      }
+
+      .workflow-step .step-number {
+        display: inline-flex;
+        width: 34px;
+        height: 34px;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 14px;
+        border-radius: 999px;
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-weight: 700;
+      }
+
+      .gallery-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .results-grid {
+        display: grid;
+        gap: 16px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .results-grid .preview-card {
+        padding: 14px;
+      }
+
+      .gallery-grid .preview-card:first-child {
+        grid-column: span 2;
+      }
+
+      .caption {
+        margin-top: 10px;
+        color: var(--text-muted);
+        font-size: 0.9rem;
+      }
+
+      .cta-wrap {
+        padding: 82px 0 64px;
+      }
+
+      .cta-card {
+        padding: 28px;
+      }
+
+      .site-footer {
+        padding: 0 0 34px;
+        color: var(--text-muted);
+      }
+
+      .site-footer-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        padding-top: 20px;
+        border-top: 1px solid rgba(24, 39, 58, 0.08);
+      }
+
+      .modal {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        background: rgba(11, 19, 30, 0.46);
+        backdrop-filter: blur(18px) saturate(135%);
+      }
+
+      .modal.is-open {
+        display: flex;
+      }
+
+      .modal-panel {
+        width: min(1280px, calc(100vw - 24px));
+        max-height: calc(100vh - 24px);
+        display: grid;
+        grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.65fr);
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.42);
+        border-radius: 28px;
+        background: var(--glass-fill-strong);
+        box-shadow:
+          var(--glass-highlight),
+          0 30px 80px rgba(10, 19, 31, 0.26);
+        backdrop-filter: blur(30px) saturate(155%);
+        -webkit-backdrop-filter: blur(30px) saturate(155%);
+      }
+
+      .modal-visual {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 0;
+        padding: 18px;
+        background:
+          radial-gradient(circle at top left, rgba(255, 255, 255, 0.82), transparent 28%),
+          linear-gradient(180deg, rgba(239, 244, 248, 0.88), rgba(247, 250, 252, 0.72));
+      }
+
+      .modal-visual img {
+        max-width: 100%;
+        max-height: calc(100vh - 90px);
+        object-fit: contain;
+        border-radius: 18px;
+        box-shadow: var(--shadow-md);
+        background: rgba(255, 255, 255, 0.88);
+      }
+
+      .modal-sidebar {
+        position: relative;
+        overflow: auto;
+        padding: 26px 24px 24px;
+        border-left: 1px solid rgba(24, 39, 58, 0.08);
+        background:
+          radial-gradient(circle at top left, rgba(255, 255, 255, 0.86), transparent 24%),
+          linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(245, 249, 253, 0.82));
+      }
+
+      .modal-close {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        width: 40px;
+        height: 40px;
+        border: 0;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.72);
+        box-shadow: var(--glass-highlight), var(--shadow-sm);
+        color: var(--text);
+        font-size: 1.2rem;
+        cursor: pointer;
+      }
+
+      .modal-kicker {
+        display: inline-flex;
+        margin-bottom: 14px;
+        padding: 7px 10px;
+        border-radius: 999px;
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .modal-sidebar h3 {
+        margin-bottom: 10px;
+        font-size: 2rem;
+        line-height: 1.02;
+        letter-spacing: -0.05em;
+      }
+
+      .modal-lead,
+      .modal-sidebar p,
+      .modal-sidebar li {
+        color: var(--text-soft);
+        line-height: 1.72;
+      }
+
+      .modal-lead {
+        margin-bottom: 18px;
+      }
+
+      .modal-sidebar ul {
+        margin: 18px 0 0;
+        padding-left: 18px;
+      }
+
+      @media (max-width: 1080px) {
+        .hero,
+        .workflow-grid,
+        .feature-grid,
+        .gallery-grid,
+        .proof-grid,
+        .results-grid,
+        .hero-mosaic {
+          grid-template-columns: 1fr;
+        }
+
+        .gallery-grid .preview-card:first-child {
+          grid-column: span 1;
+        }
+
+        .preview-shell.hero-shell,
+        .preview-shell.medium-shell {
+          height: 340px;
+        }
+
+        .preview-shell.small-shell {
+          height: 240px;
+        }
+
+        .modal-panel {
+          grid-template-columns: 1fr;
+        }
+
+        .modal-visual img {
+          max-height: 52vh;
+        }
+
+        .modal-sidebar {
+          border-left: 0;
+          border-top: 1px solid rgba(24, 39, 58, 0.08);
+        }
+      }
+
+      @media (max-width: 760px) {
+        .shell {
+          width: min(var(--max), calc(100vw - 20px));
+        }
+
+        .site-header {
+          position: static;
+        }
+
+        .site-header-inner,
+        .site-nav,
+        .hero-actions,
+        .site-footer-inner {
+          flex-direction: column;
+          align-items: stretch;
+        }
+
+        .hero {
+          padding-top: 34px;
+        }
+
+        .hero h1,
+        .section-head h2,
+        .cta-card h2 {
+          font-size: clamp(2.4rem, 11vw, 3.5rem);
+        }
+
+        .preview-shell.hero-shell,
+        .preview-shell.medium-shell {
+          height: 280px;
+        }
+
+        .preview-shell.small-shell {
+          height: 220px;
+        }
+
+        .preview-meta {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="shell site-header-inner">
+        <a class="brand" href="/">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span>carbon<span>insight</span></span>
+        </a>
+        <nav class="site-nav" aria-label="Navigation">
+          <a href="#produkt">Produkt</a>
+          <a href="#workflow">Workflow</a>
+          <a href="#oberflaeche">Oberflaeche</a>
+          <a href="/workspace" class="nav-cta">Webapp</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="shell hero">
+        <div class="hero-copy">
+          <span class="eyebrow">Carbon Operations Software</span>
+          <h1>Reale Dokumente. Reale Emissionen. Reale Entscheidungen.</h1>
+          <p>
+            CarbonInsight macht aus Rechnungen, Lieferscheinen, Energiebelegen und Logistikdokumenten eine belastbare
+            Carbon-Operations-Oberflaeche. Statt isolierter Reports entsteht ein durchgaengiger Workflow aus Ingestion,
+            Review, Audit, Szenarien, Optimierung und operativer Steuerung.
+          </p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="/workspace">Webapp oeffnen</a>
+            <a class="button button-secondary" href="#oberflaeche">Interface ansehen</a>
+          </div>
+          <ul class="hero-points">
+            <li>Dokumentenbasiert statt formulargetrieben</li>
+            <li>Auditierbar von Quelle bis Totals-Entscheidung</li>
+            <li>Gebaut fuer ESG, Operations und Supply Chain Teams</li>
+          </ul>
+        </div>
+
+        <div class="hero-preview-stack">
+          <article
+            class="preview-card large-card screenshot-card"
+            data-modal-kicker="Results"
+            data-modal-title="Ergebnisoberflaeche der Webapp"
+            data-modal-lead="Diese Card fasst die drei staerksten Ergebnisansichten des Produkts zusammen: den CO2 Report als zentrale Ergebnisansicht, Carbon GPS als Netzwerkperspektive und die Optimization Cards als priorisierte Handlungsausgabe."
+            data-modal-image="/website-assets/images/co2-report.png"
+            data-modal-image-alt="CO2 Report der CarbonInsight Webapp"
+          >
+            <div class="preview-meta">
+              <div>
+                <strong>Ergebnisoberflaeche der Webapp</strong>
+                <div>CO2 Report, Carbon GPS und Optimization sind die sichtbarsten Ergebnis-Layer des Produkts.</div>
+              </div>
+              <span class="preview-badge">Results</span>
+            </div>
+            <div class="hero-mosaic">
+              <div class="preview-shell hero-shell">
+                <img class="screenshot" src="/website-assets/images/co2-report.png" alt="CO2 Report der CarbonInsight Webapp" />
+              </div>
+              <div class="hero-side-stack">
+                <div class="preview-shell small-shell">
+                  <img class="screenshot" src="/website-assets/images/carbon-gps.png" alt="Carbon GPS Transportnetzwerk der CarbonInsight Webapp" />
+                </div>
+                <div class="preview-shell small-shell">
+                  <img class="screenshot" src="/website-assets/images/optimization-cards.png" alt="Optimierungs-Empfehlungen der CarbonInsight Webapp" />
+                </div>
+              </div>
+            </div>
+            <p class="caption">Die Startseite zeigt bewusst die Ergebnisansichten der Software und nicht Verwaltungsbereiche. So wird unmittelbar sichtbar, was das Produkt fachlich liefert.</p>
+            <div class="modal-copy">
+              <p>Der grosse Screenshot fokussiert auf den CO2 Report als zentrale Ergebnisebene. Er zeigt Total, Data Quality, Average Confidence, Review Queue und die Emissionsverteilung nach Kategorien.</p>
+              <p>Die beiden kleineren Screenshots in derselben Card ergaenzen diese Sicht um zwei weitere Ebenen: Carbon GPS visualisiert inferierte Shipment-Lanes und Netzwerkbeziehungen, waehrend die Optimization Cards die priorisierten Hebel fuer die operative Reduktion zeigen.</p>
+              <ul>
+                <li>Der Report beantwortet: Wie hoch ist der aktuelle dokumentenbasierte Footprint?</li>
+                <li>Carbon GPS beantwortet: Wo entstehen Emissionen entlang des Netzwerks?</li>
+                <li>Optimization beantwortet: Welche Massnahmen sind fachlich am wirksamsten?</li>
+              </ul>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="shell proof-grid">
+        <article class="proof-card">
+          <strong>Vom Dokument zum Workflow</strong>
+          <p>Die Plattform startet bei den Quellen und fuehrt nicht nur zu Zahlen, sondern zu Review, Audit und Aktionen.</p>
+        </article>
+        <article class="proof-card">
+          <strong>Trust by design</strong>
+          <p>Evidence Graph, Data Health und Audit Pack machen Belastbarkeit zu einem sichtbaren Produktmerkmal.</p>
+        </article>
+        <article class="proof-card">
+          <strong>Operativ statt statisch</strong>
+          <p>Scenario Lab, Collaboration Hub und Action Planner machen aus Reporting einen laufenden Carbon-Prozess.</p>
+        </article>
+      </section>
+
+      <section class="shell section" id="produkt">
+        <div class="section-head">
+          <span class="eyebrow">Produktlogik</span>
+          <h2>Weniger Demo-Mockup, mehr echte Software.</h2>
+        </div>
+        <p class="section-copy">
+          Die Website praesentiert CarbonInsight bewusst nicht als futuristisches Fantasie-Produkt, sondern als reale,
+          glaubwuerdige Software mit einer echten UI. Das Produkt adressiert die Luecke zwischen Emissionsberechnung,
+          Nachvollziehbarkeit und operativer Umsetzung.
+        </p>
+        <div class="feature-grid">
+          <article class="feature-card">
+            <span class="feature-label">Ingestion</span>
+            <h3>OCR + multimodale Dokumentverarbeitung</h3>
+            <p>Scans, PDFs, DOCX-Dateien und Bilder werden in denselben Analysefluss ueberfuehrt und nicht separat behandelt.</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-label">Trust</span>
+            <h3>Review, Audit Trail und Data Health</h3>
+            <p>Die Plattform zeigt nicht nur Ergebnisse, sondern auch deren Belastbarkeit, offene Luecken und Audit-Reife.</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-label">Operations</span>
+            <h3>Scenario Lab, Action Planner und Control Tower</h3>
+            <p>Massnahmen, Deltas, Trends und Partnerklaerungen werden direkt im Produkt steuerbar gemacht.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="shell section" id="workflow">
+        <div class="section-head">
+          <span class="eyebrow">Workflow</span>
+          <h2>Ein Carbon-Workflow, der mit echten Artefakten arbeitet.</h2>
+        </div>
+        <div class="workflow-grid">
+          <div class="workflow-steps">
+            <article class="workflow-step">
+              <span class="step-number">1</span>
+              <h3>Dokumente ingestieren</h3>
+              <p>Das System extrahiert Inhalte aus Rechnungen, Lieferscheinen, Energie- und Logistikbelegen inklusive OCR.</p>
+            </article>
+            <article class="workflow-step">
+              <span class="step-number">2</span>
+              <h3>Review und Audit aufbauen</h3>
+              <p>Unsichere Aktivitaeten, offene Evidenz und Datenluecken werden nicht versteckt, sondern explizit bearbeitbar gemacht.</p>
+            </article>
+            <article class="workflow-step">
+              <span class="step-number">3</span>
+              <h3>Optimieren und steuern</h3>
+              <p>Die Plattform fuehrt in Szenarien, Reduktionsmassnahmen, Partnerkollaboration und fortlaufendes Monitoring.</p>
+            </article>
+          </div>
+
+          <article
+            class="preview-card large-card screenshot-card"
+            data-modal-kicker="Audit-ready"
+            data-modal-title="Review Queue als Qualitaets-Gate"
+            data-modal-lead="Die Review Queue ist der Kontrollpunkt zwischen Extraktion und freigabefaehigem Report. Hier werden Defaults, fehlende Felder und Factor Gaps sichtbar, bevor die rule-based Berechnung als sign-off-ready gilt."
+            data-modal-image="/website-assets/images/review-queue.png"
+            data-modal-image-alt="Review Queue der CarbonInsight Webapp"
+          >
+            <div class="preview-meta">
+              <div>
+                <strong>Review Queue als Qualitaets-Gate</strong>
+                <div>Diese Ansicht zeigt, welche Aktivitaeten automatisch akzeptiert wurden und welche vor dem Sign-off noch geprueft werden muessen.</div>
+              </div>
+              <span class="preview-badge">Audit-ready</span>
+            </div>
+            <div class="preview-shell medium-shell">
+              <img class="screenshot" src="/website-assets/images/review-queue.png" alt="Review Queue der CarbonInsight Webapp" />
+            </div>
+            <p class="caption">Die Review Queue ist der Kontrollpunkt zwischen Extraktion und freigabefaehigem Report. Sie macht Unsicherheiten sichtbar, bevor Ergebnisse offiziell sign-off-ready sind.</p>
+            <div class="modal-copy">
+              <p>In diesem Screenshot sieht man vier Kernsignale: die Gesamtzahl erkannter Activities, den Anteil automatisch akzeptierter Positionen, Pending Review und Needs Correction.</p>
+              <p>Darunter steht die tabellarische Arbeitsoberflaeche, in der einzelne Positionen nach Source, Activity, Category, Review-Status, Missing Fields, Reason und Confidence beurteilt werden koennen.</p>
+              <ul>
+                <li>Die Section repraesentiert den Uebergang von Rohdaten zu belastbaren Ergebnissen.</li>
+                <li>Sie reduziert das Risiko, dass Defaults oder Luecken ungeprueft in den finalen Footprint eingehen.</li>
+              </ul>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="shell section" id="oberflaeche">
+        <div class="section-head">
+          <span class="eyebrow">Oberflaeche</span>
+          <h2>Die Produktseite wird jetzt vom echten Interface getragen.</h2>
+        </div>
+        <p class="section-copy">
+          Die Screenshots lassen sich klar in Produktmodule einordnen. Zusammen erklaeren sie den Ablauf der Software:
+          pruefen, berichten, nachweisen, simulieren, mit Partnern klaeren und Massnahmen priorisieren.
+        </p>
+        <div class="results-grid">
+          <article
+            class="preview-card large-card screenshot-card"
+            data-modal-kicker="Trust layer"
+            data-modal-title="Data Health & Audit Readiness"
+            data-modal-lead="Diese Section verdichtet mehrere Vertrauenssignale in einen lesbaren Readiness-Score. Sie zeigt, wie belastbar ein Workspace aktuell wirklich ist."
+            data-modal-image="/website-assets/images/data-health.png"
+            data-modal-image-alt="Data Health und Audit Readiness in der CarbonInsight Webapp"
+          >
+            <div class="preview-meta">
+              <div>
+                <strong>Data Health &amp; Audit Readiness</strong>
+                <div>Der Screenshot repraesentiert den Trust-Layer des Produkts: Readiness-Score, Pillars, Blocker und empfohlene Aktionen.</div>
+              </div>
+              <span class="preview-badge">Trust layer</span>
+            </div>
+            <div class="preview-shell medium-shell">
+              <img class="screenshot" src="/website-assets/images/data-health.png" alt="Data Health und Audit Readiness in der CarbonInsight Webapp" />
+            </div>
+            <p class="caption">Hier wird sichtbar, wie CarbonInsight Vertrauen nicht nur implizit, sondern als eigenes Produktmerkmal modelliert.</p>
+            <div class="modal-copy">
+              <p>Der Screenshot zeigt einen konsolidierten Health Score, den aktuellen Audit-Readiness-Status sowie die staerkste und schwaechste Trust-Pillar.</p>
+              <p>Im unteren Bereich werden Health Pillars, konkrete Signale und empfohlene naechste Aktionen sichtbar. So entsteht ein kompakter Management- und Audit-Layer.</p>
+              <ul>
+                <li>Strongest pillar: Factor integrity</li>
+                <li>Weakest pillar: Partner collaboration</li>
+                <li>Readiness wird als eigene Produktlogik kommuniziert, nicht nur als implizites Bauchgefuehl</li>
+              </ul>
+            </div>
+          </article>
+
+          <article
+            class="preview-card large-card screenshot-card"
+            data-modal-kicker="Traceability"
+            data-modal-title="Evidence Flow / Audit Trail"
+            data-modal-lead="Diese Ansicht visualisiert die Traceability von Dokument ueber Aktivitaet und Faktor bis zur Totals-Entscheidung. Sie ist der pruefbare Pfad hinter jeder Zahl."
+            data-modal-image="/website-assets/images/evidence-flow.png"
+            data-modal-image-alt="Evidence Flow und Selected Trace in der CarbonInsight Webapp"
+          >
+            <div class="preview-meta">
+              <div>
+                <strong>Evidence Flow / Audit Trail</strong>
+                <div>Diese Ansicht visualisiert die Traceability von Dokument ueber Aktivitaet und Faktor bis zur Totals-Entscheidung.</div>
+              </div>
+              <span class="preview-badge">Traceability</span>
+            </div>
+            <div class="preview-shell medium-shell">
+              <img class="screenshot contain" src="/website-assets/images/evidence-flow.png" alt="Evidence Flow und Selected Trace in der CarbonInsight Webapp" />
+            </div>
+            <p class="caption">Das ist der pruefbare Pfad hinter jeder Zahl. Genau dieser Layer differenziert die App gegenueber typischen CO2-Dashboards.</p>
+            <div class="modal-copy">
+              <p>Links sieht man den grafischen Flow von Document zu Activity, Factor und Totals Status. Rechts daneben wird ein ausgewaehlter Trace mit Source Document, Factor and Method, Evidence und Audit Decision im Detail erklaert.</p>
+              <p>Der Screenshot zeigt damit exakt, wie CarbonInsight Nachvollziehbarkeit operationalisiert statt nur in Exporttexte auszulagern.</p>
+              <ul>
+                <li>Graphical trace path vom Ursprung bis zur Totals-Entscheidung</li>
+                <li>Selected Trace fuer tiefe Pruefung von Methode, Beleg und Audit-Kontext</li>
+              </ul>
+            </div>
+          </article>
+
+          <article
+            class="preview-card large-card screenshot-card"
+            data-modal-kicker="Network"
+            data-modal-title="Carbon GPS / Transport Network"
+            data-modal-lead="Carbon GPS uebersetzt Dokumente in eine lesbare Netzwerksicht aus Shipment-Lanes, Distanzen, Modi und Destination Nodes."
+            data-modal-image="/website-assets/images/carbon-gps.png"
+            data-modal-image-alt="Carbon GPS Transport Network in der CarbonInsight Webapp"
+          >
+            <div class="preview-meta">
+              <div>
+                <strong>Carbon GPS / Transport Network</strong>
+                <div>Dieser Screenshot steht fuer die logistische Netzwerksicht: inferierte Shipment-Lanes, Distanzen, Modi und Knotenbeziehungen.</div>
+              </div>
+              <span class="preview-badge">Network</span>
+            </div>
+            <div class="preview-shell medium-shell">
+              <img class="screenshot contain" src="/website-assets/images/carbon-gps.png" alt="Carbon GPS Transport Network in der CarbonInsight Webapp" />
+            </div>
+            <p class="caption">Carbon GPS macht aus Dokumenten nicht nur Footprint-Summen, sondern ein lesbares Transportnetzwerk mit Hotspots und Kontext.</p>
+            <div class="modal-copy">
+              <p>Links steht das interaktive Transportnetzwerk mit Sources, Hub/Transfer und Destinations. Die Edges tragen Distanz- und Emissionshinweise. Rechts wird ein ausgewaehlter Knoten oder eine Route im Detail erklaert.</p>
+              <p>Dieser Bereich repraesentiert die logistische Intelligenz des Produkts und macht Emissionen entlang des Netzwerks statt nur in Summen sichtbar.</p>
+              <ul>
+                <li>Network view fuer Shipment-Lanes und Knotenbeziehungen</li>
+                <li>Selected route or node mit Connected Lanes, Country Context und CO2e</li>
+              </ul>
+            </div>
+          </article>
+
+          <article
+            class="preview-card large-card screenshot-card"
+            data-modal-kicker="Simulation"
+            data-modal-title="Scenario Lab / Digital Twin"
+            data-modal-lead="Das Scenario Lab ist die Simulationsschicht der Software. Es zeigt, wie sich Veraenderungen auf einzelne Lanes und das Gesamtergebnis auswirken koennen."
+            data-modal-image="/website-assets/images/scenario-lab.png"
+            data-modal-image-alt="Scenario Lab in der CarbonInsight Webapp"
+          >
+            <div class="preview-meta">
+              <div>
+                <strong>Scenario Lab / Digital Twin</strong>
+                <div>Diese Ansicht zeigt die Simulationsschicht der Software: Baseline vs. Projected, Adoption Level und lane-spezifische Einsparungen.</div>
+              </div>
+              <span class="preview-badge">Simulation</span>
+            </div>
+            <div class="preview-shell medium-shell">
+              <img class="screenshot" src="/website-assets/images/scenario-lab.png" alt="Scenario Lab in der CarbonInsight Webapp" />
+            </div>
+            <p class="caption">Mit dem Scenario Lab wird das Produkt strategischer: nicht nur messen, sondern moegliche Veraenderungen sichtbar testen.</p>
+            <div class="modal-copy">
+              <p>Der Screenshot zeigt oben die Twin Controls mit Scenario Preset und Adoption Level. Darunter werden die wichtigsten Lane Twins als Baseline-vs-Projected-Vergleich visualisiert.</p>
+              <p>Rechts wird eine ausgewaehlte Lane inklusive Delta, Confidence, Source und inhaltlicher Begruendung im Detail dargestellt.</p>
+              <ul>
+                <li>Preset-basierte Simulation statt freier Fantasie-Szenarien</li>
+                <li>Lane-spezifische Einsparungen sichtbar auf konkreten Netzwerkverbindungen</li>
+              </ul>
+            </div>
+          </article>
+
+          <article
+            class="preview-card large-card screenshot-card"
+            data-modal-kicker="Collaboration"
+            data-modal-title="Supplier / Carrier Collaboration Hub"
+            data-modal-lead="Diese Section repraesentiert die externe Klaerungsschicht des Produkts: aus offenen Review-Gaps werden konkrete Partneranfragen mit Status, Due Date und Rueckkanal."
+            data-modal-image="/website-assets/images/collaboration-hub.png"
+            data-modal-image-alt="Supplier Carrier Collaboration Hub in der CarbonInsight Webapp"
+          >
+            <div class="preview-meta">
+              <div>
+                <strong>Supplier / Carrier Collaboration Hub</strong>
+                <div>Dieser Screenshot repraesentiert die externe Klaerungsschicht: aus offenen Review-Gaps werden konkrete Partneranfragen.</div>
+              </div>
+              <span class="preview-badge">Collaboration</span>
+            </div>
+            <div class="preview-shell medium-shell">
+              <img class="screenshot" src="/website-assets/images/collaboration-hub.png" alt="Supplier Carrier Collaboration Hub in der CarbonInsight Webapp" />
+            </div>
+            <p class="caption">Die App bleibt dadurch nicht intern, sondern greift in reale Lieferkettenprozesse hinein.</p>
+            <div class="modal-copy">
+              <p>Oben sieht man die Zusammenfassung der offenen Requests, Carrier Requests, Responses Ready und Overdue. Im Tabellenbereich werden die konkreten Partneranfragen pro Strecke oder Dokument angezeigt.</p>
+              <p>Damit verschiebt sich das Produkt von einer rein internen Analyse hin zu einem System, das reale Lieferkettenabstimmung organisiert.</p>
+              <ul>
+                <li>Requests entstehen aus dem aktuellen Review Backlog</li>
+                <li>Status, Due Date und Partner-Kontext bleiben im selben Workspace nachvollziehbar</li>
+              </ul>
+            </div>
+          </article>
+
+          <article
+            class="preview-card large-card screenshot-card"
+            data-modal-kicker="Execution"
+            data-modal-title="Optimization Recommendations"
+            data-modal-lead="Die Optimization-Ebene uebersetzt Analyse in priorisierte Handlungsoptionen. Sie zeigt, welche Massnahmen den groessten Hebel haben und warum sie empfohlen werden."
+            data-modal-image="/website-assets/images/optimization-cards.png"
+            data-modal-image-alt="Optimization Empfehlungen in der CarbonInsight Webapp"
+          >
+            <div class="preview-meta">
+              <div>
+                <strong>Optimization Recommendations</strong>
+                <div>Diese Karten sind die priorisierte Management-Ausgabe: welche Massnahmen den groessten Hebel haben und warum sie empfohlen werden.</div>
+              </div>
+              <span class="preview-badge">Execution</span>
+            </div>
+            <div class="preview-shell medium-shell">
+              <img class="screenshot" src="/website-assets/images/optimization-cards.png" alt="Optimization Empfehlungen in der CarbonInsight Webapp" />
+            </div>
+            <p class="caption">Die Optimierungsebene uebersetzt Analyse in priorisierte Handlungsoptionen mit fachlicher Begruendung.</p>
+            <div class="modal-copy">
+              <p>Die Karten sind priorisierte Handlungsempfehlungen mit Score, kurzer fachlicher Begruendung und dokumentenbasierten Evidenzen. Zu jeder Massnahme wird sichtbar, welche Company Features und Dokumentstellen sie stuetzen.</p>
+              <p>So entsteht eine Ausgabe, die nicht nur analytisch wirkt, sondern fuer Management und Umsetzungsteams direkt anschlussfaehig ist.</p>
+              <ul>
+                <li>Ranking nach Wirkung und Relevanz</li>
+                <li>Begruendung auf Basis realer Dokumente und Betriebsmerkmale</li>
+              </ul>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="shell cta-wrap">
+        <article class="cta-card">
+          <span class="eyebrow">Naechster Schritt</span>
+          <h2>Die Website spricht jetzt dieselbe Sprache wie das Produkt selbst.</h2>
+          <p>
+            CarbonInsight wird nicht mehr ueber generische Startup-Grafik erklaert, sondern ueber das reale Interface,
+            reale Workflows und die eigentliche Produktsubstanz. Das macht die Seite glaubwuerdiger, professioneller und naeher an der Software.
+          </p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="/workspace">Zur Webapp</a>
+            <a class="button button-secondary" href="#produkt">Produkt lesen</a>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="shell site-footer-inner">
+        <div>CarbonInsight</div>
+        <div>Document-grounded carbon operations for audit, supply chain and execution.</div>
+      </div>
+    </footer>
+
+    <div class="modal" id="screenshotModal" aria-hidden="true">
+      <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-visual">
+          <img id="modalImage" src="" alt="" />
+        </div>
+        <aside class="modal-sidebar">
+          <button class="modal-close" id="modalCloseBtn" type="button" aria-label="Close">×</button>
+          <div class="modal-kicker" id="modalKicker"></div>
+          <h3 id="modalTitle"></h3>
+          <p class="modal-lead" id="modalLead"></p>
+          <div id="modalBody"></div>
+        </aside>
+      </div>
+    </div>
+
+    <script>
+      const modal = document.getElementById("screenshotModal");
+      const modalImage = document.getElementById("modalImage");
+      const modalKicker = document.getElementById("modalKicker");
+      const modalTitle = document.getElementById("modalTitle");
+      const modalLead = document.getElementById("modalLead");
+      const modalBody = document.getElementById("modalBody");
+      const modalCloseBtn = document.getElementById("modalCloseBtn");
+      const screenshotCards = Array.from(document.querySelectorAll(".screenshot-card"));
+
+      function openModal(card) {
+        modalKicker.textContent = card.dataset.modalKicker || "";
+        modalTitle.textContent = card.dataset.modalTitle || "";
+        modalLead.textContent = card.dataset.modalLead || "";
+        modalImage.src = card.dataset.modalImage || "";
+        modalImage.alt = card.dataset.modalImageAlt || card.dataset.modalTitle || "";
+        modalBody.innerHTML = "";
+        const copy = card.querySelector(".modal-copy");
+        if (copy) {
+          modalBody.innerHTML = copy.innerHTML;
+        }
+        modal.classList.add("is-open");
+        modal.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+      }
+
+      function closeModal() {
+        modal.classList.remove("is-open");
+        modal.setAttribute("aria-hidden", "true");
+        document.body.style.overflow = "";
+        modalImage.src = "";
+      }
+
+      screenshotCards.forEach((card) => {
+        card.setAttribute("tabindex", "0");
+        card.setAttribute("role", "button");
+        card.addEventListener("click", () => openModal(card));
+        card.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            openModal(card);
+          }
+        });
+      });
+
+      modalCloseBtn.addEventListener("click", closeModal);
+      modal.addEventListener("click", (event) => {
+        if (event.target === modal) {
+          closeModal();
+        }
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && modal.classList.contains("is-open")) {
+          closeModal();
+        }
+      });
+    </script>
+  </body>
+</html>
